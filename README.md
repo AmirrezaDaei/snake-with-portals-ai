@@ -25,9 +25,9 @@ The project implements several **uninformed and informed search algorithms** (BF
 
 ## 🖼 Screenshots
 
-![Manual Play](https://cdn.jsdelivr.net/gh/AmirrezaDaei/snake-with-portals-ai@main/screenshots/manual-play.png?v=2)
+![Manual Play](https://cdn.jsdelivr.net/gh/AmirrezaDaei/snake-with-portals-ai@93507f0/screenshots/manual-play.png?v=1)
 
-![AI Solver](https://cdn.jsdelivr.net/gh/AmirrezaDaei/snake-with-portals-ai@main/screenshots/ai-solver.png?v=2)
+![AI Solver](https://cdn.jsdelivr.net/gh/AmirrezaDaei/snake-with-portals-ai@93507f0/screenshots/ai-solver.png?v=1)
 
 ---
 
