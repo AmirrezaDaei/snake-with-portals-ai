@@ -12,10 +12,11 @@ The project implements several **uninformed and informed search algorithms** (BF
 - 5 search algorithms: **BFS**, **DFS**, **IDS**, **A\***, and **Weighted A\***
 - 7 selectable heuristics for A\* (from the zero heuristic to a minimum spanning tree and a greedy tour)
 - Single-file web UI with four tabs:
-  - 🎮 **Manual Play** — play with arrow keys or `W/A/S/D`
+  - 🎮 **Manual Play** — play with arrow keys, `W/A/S/D`, or the on-screen D-pad
   - 🧠 **AI Solver** — pick an algorithm, heuristic, and weight; watch the solution animate on the board
   - 📊 **Logs** — table of runtime, visited nodes, path depth, and solve status
   - 🧪 **Batch Test** — run combinations of map × algorithm × heuristic × weight automatically
+- Polished neon arcade visuals: animated snake with expressive eyes, glowing apples, spinning portals, rounded walls, confetti on victory, sound effects, and a sound toggle
 - 10 ready-to-play maps in `maps/`
 - Interactive `notebook.ipynb` with the implementation and step-by-step board rendering
 - Per-search time limit (`time_limit`) to prevent runaway searches on large maps
@@ -24,9 +25,9 @@ The project implements several **uninformed and informed search algorithms** (BF
 
 ## 🖼 Screenshots
 
-![Manual Play](screenshots/manual-play.png)
+![Manual Play](https://cdn.jsdelivr.net/gh/AmirrezaDaei/snake-with-portals-ai@main/screenshots/manual-play.png?v=2)
 
-![AI Solver](screenshots/ai-solver.png)
+![AI Solver](https://cdn.jsdelivr.net/gh/AmirrezaDaei/snake-with-portals-ai@main/screenshots/ai-solver.png?v=2)
 
 ---
 
@@ -161,8 +162,8 @@ time_limit = 100.0      # per-search time limit in seconds
 
 ## 🖥 UI Guide
 
-- **Map selector** (top right): choose one of `map01.txt` … `map10.txt`.
-- **Manual Play**: move the snake with the arrow keys or `W/A/S/D`. Score and state are shown above the board.
+- **Map selector** and **sound toggle** (top right): switch between `map01.txt` … `map10.txt` and enable/disable sound effects.
+- **Manual Play**: move the snake with the arrow keys, `W/A/S/D`, or the on-screen D-pad. Score and state are shown above the board.
 - **AI Solver**: choose an algorithm. For A\* and Weighted A\*, heuristic and weight fields appear. After solving, the found path is animated on the board.
 - **Logs**: every run on the selected map is recorded in a table (algorithm, heuristic, weight, time in ms, steps, visited nodes, and solved status).
 - **Batch Test**: select maps, algorithms, heuristics, and weights; all combinations run automatically and results appear in a table per map. When running from the terminal (`python main.py`), the **Print logs to server console** buttons appear under the tables.
