@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SNAKE PORTALS AI</title>
+    <style>
+        @font-face {
+            font-family: 'YekanBakh';
+            src: url('fonts/YekanBakh-Light.woff') format('woff');
+            font-weight: 300;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'YekanBakh';
+            src: url('fonts/YekanBakh-Regular.woff') format('woff');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'YekanBakh';
+            src: url('fonts/YekanBakh-SemiBold.woff') format('woff');
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'YekanBakh';
+            src: url('fonts/YekanBakh-Bold.woff') format('woff');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'YekanBakh';
+            src: url('fonts/YekanBakh-ExtraBold.woff') format('woff');
+            font-weight: 800;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: 'YekanBakh';
+            src: url('fonts/YekanBakh-ExtraBlack.woff') format('woff');
+            font-weight: 900;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --text: #f8fafc;
+            --border-color: #334155;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        body {
+            font-family: 'YekanBakh';
+            background: var(--bg-color);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- Header / Navbar --- */
+        .navbar {
+            width: 100%;
+            background: var(--card-bg);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            border-bottom: 2px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 8px;
+            box-shadow: none;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .nav-btn.active {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--primary);
+            font-weight: bold;
+            border-bottom: 3px solid var(--primary);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .nav-map-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .nav-map-selector select {
+            font-size: 1rem;
+            padding: 8px 15px;
+            background: #0f172a;
+            border: 1px solid var(--primary);
+            cursor: pointer;
+        }
+
+        /* --- Main Screens --- */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.4s ease-out;
+            width: 100%;
+            max-width: 1000px;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        canvas {
+            background: #020617;
+            border: 8px solid var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(59, 130, 246, 0.1);
+            margin: 20px 0;
+        }
+
+        /* --- Forms & Buttons --- */
+        .controls-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+        }
+
+        button {
+            padding: 12px 25px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 10px;
+            border: none;
+            transition: all 0.3s ease;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        select {
+            padding: 11px;
+            border-radius: 8px;
+            background: #334155;
+            color: white;
+            border: 1px solid var(--border-color);
+            outline: none;
+        }
+
+        /* --- Info & Legends --- */
+        .info-panel {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: var(--accent);
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .portal-legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        /* --- Logs Table --- */
+        .logs-wrapper {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .logs-title {
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            margin-top: 0;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .modern-table th,
+        .modern-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modern-table th {
+            background: rgba(59, 130, 246, 0.05);
+            color: #cbd5e1;
+            font-weight: bold;
+        }
+
+        .modern-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .modern-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* --- Popup --- */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        .popup-content {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            max-width: 400px;
+            width: 90%;
+            transform: scale(0.8);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid var(--border-color);
+        }
+
+        .popup-overlay.active .popup-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        #popup-title {
+            font-size: 2.2rem;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        #popup-score {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            margin-bottom: 30px;
+        }
+
+        #logs-screen {
+            max-width: 1300px;
+        }
+
+        .move-sol {
+            font-family: 'Cascadia Code';
+            direction: ltr;
+            font-size: 12px;
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: start;
+        }
+
+        /* --- Test Screen Styles --- */
+        .checkbox-box {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .checkbox-box h4 {
+            margin-top: 0;
+            color: #cbd5e1;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #f8fafc;
+        }
+
+        .weight-tag {
+            background: var(--card-bg);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .weight-tag span {
+            cursor: pointer;
+            color: #ffccd5;
+            font-weight: bold;
+            padding: 0 4px;
+        }
+
+        .test-table-container {
+            margin-bottom: 30px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+
+        .modern-input {
+            padding: 10px 16px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #e1e1e1;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            width: 15%;
+        }
+
+        .modern-input:focus {
+            border-color: #646cff;
+            background-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.2);
+        }
+
+        .modern-input::placeholder {
+            color: #888;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #646cff;
+        }
+
+        .win-title {
+            color: var(--accent);
+        }
+
+        .lose-title {
+            color: var(--danger);
+        }
+
+        .badge-yes {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            border: 1px solid #059669;
+        }
+
+        .badge-no {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            border: 1px solid #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header / Navbar -->
+    <nav class="navbar">
+        <div class="nav-links">
+            <button id="nav-manual" class="nav-btn active" onclick="switchMode('manual')">🎮 Manual Play</button>
+            <button id="nav-ai" class="nav-btn" onclick="switchMode('ai')">🧠 AI Solver</button>
+            <button id="nav-logs" class="nav-btn" onclick="switchMode('logs')">📊 Logs</button>
+            <button id="nav-test" class="nav-btn" onclick="switchMode('test')">🧪 Batch Test</button>
+        </div>
+        <div class="nav-map-selector">
+            <label for="map-select">Map:</label>
+            <select id="map-select" onchange="onMapChange()">
+
+            </select>
+        </div>
+    </nav>
+
+    <div id="game-popup" class="popup-overlay">
+        <div class="popup-content">
+            <h2 id="popup-title">Title</h2>
+            <div id="popup-score">Score: 0</div>
+            <button onclick="restartCurrentGame()"
+                style="background: var(--primary); width: 100%; margin-bottom: 10px;">🔄 Play Again</button>
+            <button onclick="hidePopup()" style="background: #475569; width: 100%;">❌ Close</button>
+        </div>
+    </div>
+
+    <!-- Screen 1: Manual -->
+    <div id="manual-screen" class="screen active">
+        <div class="info-panel">
+            <span id="manual-score">Score: 0</span>
+            <span class="status-badge" id="manual-status">Ready</span>
+        </div>
+        <canvas id="manual-canvas"></canvas>
+        <div class="portal-legend">
+            <div class="legend-item">
+                <div class="dot" style="background:#3498db"></div> Portal P
+            </div>
+            <div class="legend-item">
+                <div class="dot" style="background:#9b59b6"></div> Portal Q
+            </div>
+            <div class="legend-item">
+                <div class="dot" style="background:#7f8c8d"></div> Wall
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: AI-->
+    <div id="ai-screen" class="screen">
+        <div class="controls-container" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <label style="color: #cbd5e1; font-weight: bold;">Search Algorithm:</label>
+            <select id="ai-algo" onchange="toggleAStarFields()">
+                <option value="BFS">BFS</option>
+                <option value="DFS">DFS</option>
+                <option value="IDS">IDS</option>
+                <option value="A_STAR">A*</option>
+                <option value="WEIGHTED_A_STAR">Weighted A*</option>
+            </select>
+
+            <div id="heuristic-container" style="display: none; gap: 5px; align-items: center;">
+                <label style="color: #cbd5e1; font-weight: bold;">Heuristic:</label>
+                <select id="ai-heuristic">
+                </select>
+            </div>
+
+            <div id="weight-container" style="display: none; gap: 5px; align-items: center;">
+                <label style="color: #cbd5e1; font-weight: bold;">Weight (w):</label>
+                <input type="number" id="ai-weight" step="0.1" value="1.5"
+                    style="width: 60px; padding: 5px; border-radius: 4px; border: none;">
+            </div>
+
+            <button onclick="solveAndRun()" style="background: var(--danger);">🚀 Solve</button>
+        </div>
+        <div class="info-panel">
+            <span id="ai-info" style="color: var(--primary); font-weight: bold;">Ready to solve...</span>
+        </div>
+        <canvas id="ai-canvas"></canvas>
+        <div class="portal-legend">
+            <div class="legend-item">
+                <div class="dot" style="background:#3498db"></div> Portal P
+            </div>
+            <div class="legend-item">
+                <div class="dot" style="background:#9b59b6"></div> Portal Q
+            </div>
+            <div class="legend-item">
+                <div class="dot" style="background:#7f8c8d"></div> Wall
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 3: Logs -->
+    <div id="logs-screen" class="screen">
+        <div class="logs-wrapper">
+            <h2 class="logs-title">Performance Report - <span id="log-map-title">map1.txt</span></h2>
+
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Heuristic</th>
+                        <th>Weight</th>
+                        <th>Time (ms)</th>
+                        <th>Steps (Depth)</th>
+                        <th>Visited Nodes</th>
+                        <th>Solved?</th>
+                        <th>Answer</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-tbody">
+
+                </tbody>
+            </table>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="btn-print-logs" style="background: var(--danger); display: none; margin: auto;">Print this map's logs to the
+                    server
+                    console</button>
+                <div id="msg-screenshot-logs" style="background: #0f172a; color: #475569; display: none; width: stretch;
+                 padding: 12px 25px; border-radius: 10px; align-items: center; justify-content: center;">
+                    Take a screenshot of these tables and include it in your report</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 4: Batch Test -->
+    <div id="test-screen" class="screen" style="max-width: 1300px;">
+        <div class="controls-container" style="flex-direction: column; align-items: stretch; gap: 20px;">
+            <h3 style="margin: 0; color: var(--primary); text-align: center;">Batch Test Settings</h3>
+
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between;">
+                <!-- Maps -->
+                <div class="checkbox-box">
+                    <h4>Maps</h4>
+                    <label
+                        style="border-bottom: 1px solid #334155; padding-bottom: 5px; margin-bottom: 5px; display: block;">
+                        <input type="checkbox" id="select-all-maps"> <strong>Select all maps</strong>
+                    </label>
+                    <div id="test-maps-container" class="checkbox-group">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Algorithms -->
+                <div class="checkbox-box">
+                    <h4>Algorithms</h4>
+                    <label
+                        style="border-bottom: 1px solid #334155; padding-bottom: 5px; margin-bottom: 5px; display: block;">
+                        <input type="checkbox" id="select-all-algos"> <strong>Select all algorithms</strong>
+                    </label>
+                    <div class="checkbox-group" id="test-algos-container">
+                        <label><input type="checkbox" value="BFS"> BFS</label>
+                        <label><input type="checkbox" value="DFS"> DFS</label>
+                        <label><input type="checkbox" value="IDS"> IDS</label>
+                        <label><input type="checkbox" value="A_STAR"> A*</label>
+                        <label><input type="checkbox" value="WEIGHTED_A_STAR"> Weighted A*</label>
+                    </div>
+                </div>
+
+                <!-- Heuristics -->
+                <div class="checkbox-box">
+                    <h4>Heuristics</h4>
+                    <label
+                        style="border-bottom: 1px solid #334155; padding-bottom: 5px; margin-bottom: 5px; display: block;">
+                        <input type="checkbox" id="select-all-heuristics"> <strong>Select all heuristics</strong>
+                    </label>
+                    <div id="test-heuristics-container" class="checkbox-group">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between;">
+                <div class="checkbox-box">
+                    <h4>Weighted A* Weights</h4>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <input type="number" id="test-weight-input" class="modern-input" placeholder="e.g. 1.5"
+                            step="0.1" min="1.0">
+                        <button onclick="addTestWeight()" class="btn btn-outline"
+                            style="background-color: var(--text); color: #020617;">➕
+                            Add</button>
+                    </div>
+                    <div id="test-weight-tags" class="tag-container" style="display: flex; gap: 5px; flex-wrap: wrap;">
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center; display: flex; flex-direction: row; gap: 20px; height: 50px ">
+                <button id="btn-start-test" onclick="startBatchTest()"
+                    style="background: var(--danger); font-size: 1.1rem; padding: 4px; width: stretch;">🧪 Start
+                    Tests</button>
+                <button id="btn-print-batch-logs"
+                    style="background: var(--danger); font-size: 1.1rem; padding: 4px; width: stretch; display: none;">Print logs to
+                    server
+                    console</button>
+                <div id="msg-screenshot-batch-logs" style="background: #0f172a; color: #475569; display: none; width: stretch;
+                 padding: 12px 25px; border-radius: 10px; align-items: center; justify-content: center;">
+                    Take a screenshot of these tables and include it in your report</div>
+            </div>
+
+
+        </div>
+
+        <!-- Test Results (Tables per Map) -->
+        <div id="test-results-wrapper" style="width: 100%; display: flex; flex-direction: column; gap: 20px;">
+        </div>
+
+
+
+    </div>
+
+
+    <script>
+        const ws = new WebSocket("ws://localhost:8765");
+        let currentMode = 'manual';
+        let aiInterval = null;
+        let isGameOver = false;
+        let aiLogsData = [];
+        let groupTestLogData = [];
+        let maps = [];
+        let heuristics = [];
+
+        let testQueue = [];
+        let isTesting = false;
+        let currentTest = null;
+        let env = "jupyter"
+
+        let testWeights = [1.2, 1.5, 2.0];
+        const KEY_MAP = { 'ArrowUp': 'U', 'ArrowDown': 'D', 'ArrowLeft': 'L', 'ArrowRight': 'R', 'w': 'U', 's': 'D', 'a': 'L', 'd': 'R' };
+        const ALGO_NAME_MAP = { BFS: "BFS", DFS: "DFS", IDS: "IDS", A_STAR: "A*", WEIGHTED_A_STAR: "Weighted A*" }
+
+
+        function renderWeightTags() {
+            const container = document.getElementById('test-weight-tags');
+            if (!container) return;
+            container.innerHTML = '';
+            testWeights.forEach(w => {
+                const tag = document.createElement('span');
+                tag.className = 'weight-tag';
+                tag.innerHTML = `${w} <span style="cursor:pointer; color:var(--danger); margin-right:5px;" onclick="removeTestWeight(${w})">✖</span>`;
+                container.appendChild(tag);
+            });
+        }
+
+        function addTestWeight() {
+            const input = document.getElementById('test-weight-input');
+            const val = parseFloat(input.value);
+            if (!isNaN(val) && val > 0 && !testWeights.includes(val)) {
+                testWeights.push(val);
+                renderWeightTags();
+            }
+            input.value = '';
+        }
+
+        function removeTestWeight(val) {
+            testWeights = testWeights.filter(w => w !== val);
+            renderWeightTags();
+        }
+
+        function startBatchTest() {
+            if (isTesting) return;
+
+            const selectedMaps = Array.from(document.querySelectorAll('#test-maps-container input:checked')).map(cb => cb.value);
+            const selectedAlgos = Array.from(document.querySelectorAll('#test-algos-container input:checked')).map(cb => cb.value);
+            const selectedHues = Array.from(document.querySelectorAll('#test-heuristics-container input:checked')).map(cb => cb.value);
+
+            if (selectedMaps.length === 0 || selectedAlgos.length === 0 || testWeights.length === 0 || selectedHues.length === 0) {
+                alert("Please select at least one map, algorithm, heuristic, and weight.");
+                return;
+            }
+
+            const resultsWrapper = document.getElementById('test-results-wrapper');
+            resultsWrapper.innerHTML = '';
+            groupTestLogData = [];
+            selectedMaps.forEach(map => {
+                resultsWrapper.innerHTML += `
+            <div class="test-table-container">
+                <h3 style="margin-top: 0; color: var(--accent); border-bottom: 1px dashed #334; padding-bottom: 10px;">Map: ${map}</h3>
+                <table class="modern-table">
+                    <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Heuristic</th>
+                        <th>Weight</th>
+                        <th>Time (ms)</th>
+                        <th>Steps (Depth)</th>
+                        <th>Visited Nodes</th>
+                        <th>Solved?</th>
+                    </tr>
+                    </thead>
+                    <tbody id="test-tbody-${map.replace('.txt', '')}"></tbody>
+                </table>
+            </div>`;
+            });
+
+            testQueue = [];
+            selectedMaps.forEach(map => {
+                selectedAlgos.forEach(algo => {
+                    if (algo !== "A_STAR" && algo !== "WEIGHTED_A_STAR") {
+                        testQueue.push({ map: map, weight: "-----", algo: algo, heuristic: "-----" });
+                    }
+                    else {
+                        selectedHues.forEach(heuristic => {
+                            if (algo !== "WEIGHTED_A_STAR") {
+                                testQueue.push({ map: map, weight: "-----", algo: algo, heuristic: heuristic });
+                            }
+                            else {
+                                testWeights.forEach(weight => {
+                                    testQueue.push({ map: map, weight: weight, algo: algo, heuristic: heuristic });
+                                });
+
+                            }
+
+                        });
+                    }
+                });
+            });
+
+            isTesting = true;
+            document.getElementById('btn-start-test').innerText = "⏳ Running tests...";
+            document.getElementById('btn-start-test').style.background = "#475569";
+
+            runNextTest();
+        }
+
+        function runNextTest() {
+            if (testQueue.length === 0) {
+                isTesting = false;
+                document.getElementById('btn-start-test').innerText = "✅ Tests finished";
+                document.getElementById('btn-start-test').style.background = "var(--accent)";
+                setTimeout(() => {
+                    document.getElementById('btn-start-test').innerText = "🧪 Start Tests";
+                    document.getElementById('btn-start-test').style.background = "var(--danger)";
+                }, 3000);
+                return;
+            }
+
+            currentTest = testQueue.shift();
+
+            ws.send(JSON.stringify({
+                type: "solve_ai",
+                algorithm: currentTest.algo,
+                map: currentTest.map,
+                heuristic: currentTest.heuristic,
+                weight: currentTest.weight,
+            }));
+        }
+
+        function updateLogsTable() {
+            const tbody = document.getElementById('logs-tbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = "";
+
+            const currentSelectedMap = document.getElementById('map-select').value;
+
+            const filteredLogs = aiLogsData.filter(log => log.map === currentSelectedMap);
+
+            if (filteredLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:gray;">No logs recorded for this map yet.</td></tr>`;
+                return;
+            }
+
+            filteredLogs.forEach(log => {
+                const tr = document.createElement('tr');
+
+                const badgeClass = log.solved ? 'badge-yes' : 'badge-no';
+                const badgeText = log.solved ? 'Yes' : 'No';
+
+                tr.innerHTML = `
+                    <td>${log.algorithm}</td>
+                    <td>${log.heuristic}</td>
+                    <td>${log.weight}</td>
+                    <td dir="ltr">${log.time} ms</td>
+                    <td>${log.steps}</td>
+                    <td>${log.visitedNodes}</td>
+                    <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                    <td class="move-sol">${log.moves}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateBatchTestTables(newLog) {
+            const tbody = document.getElementById(`test-tbody-${newLog.map.replace('.txt', '')}`);
+            if (tbody) {
+                const tr = document.createElement('tr');
+
+                const badgeClass = newLog.solved ? 'badge-yes' : 'badge-no';
+                const badgeText = newLog.solved ? 'Yes' : 'No';
+
+                tr.innerHTML = `
+                        <td>${ALGO_NAME_MAP[newLog.algorithm]}</td>
+                        <td dir="ltr">${newLog.heuristic}</td>
+                        <td dir="ltr">${newLog.weight}</td>
+                        <td dir="ltr">${newLog.time}</td>
+                        <td>${newLog.steps}</td>
+                        <td>${newLog.visitedNodes}</td>
+                        <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                    `;
+                tbody.appendChild(tr);
+            }
+        }
+
+        function sendLogsToNotebook() {
+            const currentSelectedMap = document.getElementById('map-select').value;
+
+            const filteredLogs = aiLogsData.filter(log => log.map === currentSelectedMap);
+
+            if (filteredLogs.length === 0) {
+                alert("There are no logs to print for this map.");
+                return;
+            }
+
+            let htmlContent = `
+            <div style="font-family: sans-serif; direction: ltr; text-align: left; margin: 10px 0;">
+                <h3 style="color: #fff; margin-bottom: 10px;">AI Performance Report | Map: <span style="color: #d79516;">${currentSelectedMap}</span></h3>
+                <table style="border-collapse: collapse; width: 100%; max-width: 1000px; border: 1px solid #ddd;">
+                    <thead style="background-color: #101010; color: #fff;">
+                        <tr>
+                            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Algorithm</th>
+                            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Heuristic</th>
+                            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Weight</th>
+                            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Time (ms)</th>
+                            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Depth</th>
+                            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Visited Nodes</th>
+                            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Solved?</th>
+                            <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Answer</th>
+                        </tr>
+                    </thead>
+                    <tbody style="color: #333; background-color: #f9f9f9;">
+            `;
+
+            filteredLogs.forEach(log => {
+                const solvedHtml = log.solved
+                    ? `<span style="color: green; font-weight: bold;">Yes</span>`
+                    : `<span style="color: red; font-weight: bold;">No</span>`;
+
+
+                htmlContent += `
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.algorithm}</td>
+                        <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.heuristic}</td>
+                        <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.weight}</td>
+                        <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.time}</td>
+                        <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.steps}</td>
+                        <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.visitedNodes}</td>
+                        <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${solvedHtml}</td>
+                        <td title="${log.moves}" style="padding: 8px; border: 1px solid #eee; text-align: center; font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, monospace; font-size: 12px; max-width: 400px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${log.moves}</td>
+                    </tr>
+                `;
+            });
+
+            htmlContent += `
+                    </tbody>
+                </table>
+            </div>
+            `;
+
+            if (typeof ws !== 'undefined' && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: "print-logs",
+                    text: htmlContent
+                }));
+
+                const btn = document.getElementById('btn-print-logs');
+                if (btn) {
+                    const originalText = btn.innerText;
+                    btn.innerText = "Sent!";
+                    btn.style.backgroundColor = "var(--accent)";
+                    setTimeout(() => {
+                        btn.innerText = originalText;
+                        btn.style.backgroundColor = "var(--danger)";
+                    }, 2000);
+                }
+
+            } else {
+                alert("Error: cannot connect to the server!");
+            }
+        }
+
+        function sendBatchLogsToNotebook() {
+            if (isTesting) {
+                alert("Please wait until the tests finish.");
+                return;
+            }
+
+            const selectedMaps = Array.from(document.querySelectorAll('#test-maps-container input:checked')).map(cb => cb.value);
+
+            selectedMaps.forEach(map => {
+                const filteredLogs = groupTestLogData.filter(log => log.map === map);
+
+                let htmlContent = `
+                <div style="font-family: sans-serif; direction: ltr; text-align: left; margin: 10px 0;">
+                    <h3 style="color: #fff; margin-bottom: 10px;">AI Performance Report | Map: <span style="color: #d79516;">${map}</span></h3>
+                    <table style="border-collapse: collapse; width: 100%; max-width: 1000px; border: 1px solid #ddd;">
+                        <thead style="background-color: #101010; color: #fff;">
+                            <tr>
+                                <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Algorithm</th>
+                                <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Heuristic</th>
+                                <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Weight</th>
+                                <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Time (ms)</th>
+                                <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Depth</th>
+                                <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Visited Nodes</th>
+                                <th style="padding: 8px; border: 1px solid #ccc; text-align: center;">Solved?</th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody style="color: #333; background-color: #f9f9f9;">
+                `;
+
+                filteredLogs.forEach(log => {
+                    const solvedHtml = log.solved
+                        ? `<span style="color: green; font-weight: bold;">Yes</span>`
+                        : `<span style="color: red; font-weight: bold;">No</span>`;
+
+
+                    htmlContent += `
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${ALGO_NAME_MAP[log.algorithm]}</td>
+                            <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.heuristic}</td>
+                            <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.weight}</td>
+                            <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.time}</td>
+                            <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.steps}</td>
+                            <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${log.visitedNodes}</td>
+                            <td style="padding: 8px; border: 1px solid #eee; text-align: center;">${solvedHtml}</td>
+                        </tr>
+                    `;
+                });
+
+                htmlContent += `
+                        </tbody>
+                    </table>
+                </div>
+                `;
+
+                if (typeof ws !== 'undefined' && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({
+                        type: "print-logs",
+                        text: htmlContent
+                    }));
+
+                    const btn = document.getElementById('btn-print-batch-logs');
+                    if (btn && !btn.disabled) {
+                        const originalText = btn.innerText;
+                        btn.innerText = "Sent!";
+                        btn.style.backgroundColor = "var(--accent)";
+                        btn.disabled = true;
+                        setTimeout(() => {
+                            btn.innerText = originalText;
+                            btn.style.backgroundColor = "var(--danger)";
+                            btn.disabled = false;
+                        }, 2000);
+                    }
+
+                } else {
+                    alert("Error: cannot connect to the server!");
+                }
+            })
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            isGameOver = false;
+            clearInterval(aiInterval);
+            hidePopup();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('nav-' + mode).classList.add('active');
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(mode + '-screen').classList.add('active');
+
+            if (mode === 'manual' || mode === 'ai') {
+                const selectedMap = document.getElementById('map-select').value;
+                ws.send(JSON.stringify({ type: "init", mode: mode, map: selectedMap }));
+            }
+        }
+
+        function onMapChange() {
+            const selectedMap = document.getElementById('map-select').value;
+            document.getElementById('log-map-title').innerText = selectedMap;
+            updateLogsTable()
+
+            if (currentMode === 'manual' || currentMode === 'ai') {
+                switchMode(currentMode);
+            }
+        }
+
+        function restartCurrentGame() {
+            hidePopup();
+            switchMode(currentMode);
+        }
+
+        function setupSelectAll(selectAllId, containerId) {
+            const selectAllCheckbox = document.getElementById(selectAllId);
+            const container = document.getElementById(containerId);
+
+            selectAllCheckbox.addEventListener('change', function (e) {
+                const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+                checkboxes.forEach(cb => {
+                    cb.checked = e.target.checked;
+                });
+            });
+
+            container.addEventListener('change', function (e) {
+                if (e.target.type === 'checkbox') {
+                    const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+                    const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+                    selectAllCheckbox.checked = allChecked;
+                }
+            });
+        }
+
+        function solveAndRun() {
+            clearInterval(aiInterval);
+            isGameOver = false;
+            document.getElementById('ai-info').style.color = 'var(--text)';
+            document.getElementById('ai-info').innerText = "Computing path...";
+            ws.send(JSON.stringify({
+                type: "solve_ai",
+                algorithm: document.getElementById('ai-algo').value,
+                map: document.getElementById('map-select').value,
+                heuristic: document.getElementById('ai-heuristic').value,
+                weight: document.getElementById('ai-weight').value
+            }));
+        }
+
+        function showPopup(stateStr, score) {
+            const popup = document.getElementById('game-popup');
+            const title = document.getElementById('popup-title');
+            const scoreDisplay = document.getElementById('popup-score');
+
+            clearInterval(aiInterval);
+
+            stateStr = stateStr.toUpperCase();
+            if (stateStr.includes('WON') || stateStr.includes('WIN')) {
+                title.innerText = "🎉 You Win!";
+                title.className = "win-title";
+            } else {
+                title.innerText = "💀 You Lose!";
+                title.className = "lose-title";
+            }
+
+            scoreDisplay.innerText = `Final score: ${score || 0}`;
+            popup.classList.add('active');
+        }
+
+        function hidePopup() {
+            document.getElementById('game-popup').classList.remove('active');
+        }
+
+        function drawBoard(canvasId, state) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const BASE_CANVAS_SIZE = 600;
+            const maxDimension = Math.max(state.width, state.height);
+            const scaleFactor = BASE_CANVAS_SIZE / maxDimension;
+
+            canvas.width = state.width * scaleFactor;
+            canvas.height = state.height * scaleFactor;
+
+            const tileSize = scaleFactor;
+            const p = 2;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // WALL
+            state.walls.forEach(w => {
+                ctx.fillStyle = "#334155";
+                ctx.fillRect(w[1] * tileSize + p, w[0] * tileSize + p, tileSize - 2 * p, tileSize - 2 * p);
+            });
+
+            // APPLE
+            state.apples.forEach(a => {
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = "rgba(239, 68, 68, 0.8)";
+                ctx.fillStyle = "#ef4444";
+                ctx.beginPath();
+                ctx.arc(a[1] * tileSize + tileSize / 2, a[0] * tileSize + tileSize / 2, tileSize / 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+
+            // PORTAL P
+            state.p_portals.forEach(p_loc => {
+                ctx.fillStyle = "#3498db";
+                ctx.fillRect(p_loc[1] * tileSize + p, p_loc[0] * tileSize + p, tileSize - 2 * p, tileSize - 2 * p);
+                ctx.strokeStyle = "white";
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(p_loc[1] * tileSize + 4, p_loc[0] * tileSize + 4, tileSize - 8, tileSize - 8);
+            });
+
+            // PORTAL Q
+            state.q_portals.forEach(q => {
+                ctx.fillStyle = "#9b59b6";
+                ctx.fillRect(q[1] * tileSize + p, q[0] * tileSize + p, tileSize - 2 * p, tileSize - 2 * p);
+                ctx.strokeStyle = "white";
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(q[1] * tileSize + 4, q[0] * tileSize + 4, tileSize - 8, tileSize - 8);
+            });
+
+            // SNAKE
+            state.snake.forEach((s, index) => {
+                if (index === 0) {
+                    ctx.fillStyle = "#10b981";
+                } else {
+                    ctx.fillStyle = "#059669";
+                }
+                ctx.roundRect(s[1] * tileSize + p, s[0] * tileSize + p, tileSize - 2 * p, tileSize - 2 * p, 6);
+                ctx.fill();
+            });
+        }
+
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+            if (w < 2 * r) r = w / 2;
+            if (h < 2 * r) r = h / 2;
+            this.beginPath();
+            this.moveTo(x + r, y);
+            this.arcTo(x + w, y, x + w, y + h, r);
+            this.arcTo(x + w, y + h, x, y + h, r);
+            this.arcTo(x, y + h, x, y, r);
+            this.arcTo(x, y, x + w, y, r);
+            this.closePath();
+            return this;
+        }
+
+        function get_init_maps() {
+            ws.send(JSON.stringify({ type: "get-maps" }));
+        }
+
+        function get_init_heuristics() {
+            ws.send(JSON.stringify({ type: "get-heuristics" }));
+        }
+
+        function toggleAStarFields() {
+            const algo = document.getElementById('ai-algo').value;
+            const heuristicContainer = document.getElementById('heuristic-container');
+            const weightContainer = document.getElementById('weight-container');
+
+            if (algo === 'A_STAR') {
+                heuristicContainer.style.display = 'flex';
+                weightContainer.style.display = 'none';
+
+            } else if (algo === 'WEIGHTED_A_STAR') {
+                heuristicContainer.style.display = 'flex';
+                weightContainer.style.display = 'flex';
+
+            } else {
+                heuristicContainer.style.display = 'none';
+                weightContainer.style.display = 'none';
+            }
+        }
+
+        ws.onopen = function (event) {
+            console.log("Connected to server.");
+            get_init_maps();
+            updateLogsTable();
+            get_init_heuristics();
+            renderWeightTags();
+        };
+
+        ws.onmessage = function (event) {
+            const data = JSON.parse(event.data);
+
+            if (data.type === "state") {
+                const canvasId = currentMode === 'manual' ? 'manual-canvas' : 'ai-canvas';
+
+                if (currentMode === 'manual') {
+                    document.getElementById('manual-score').innerText = `Score: ${data.score}`;
+                    document.getElementById('manual-status').innerText = data.state;
+                }
+
+                if (currentMode !== 'logs') drawBoard(canvasId, data);
+
+                if (!isGameOver && data.state && data.state.toUpperCase() !== "PLAYING") {
+                    isGameOver = true;
+                    if (currentMode === "manual" || currentMode === "ai" && data.state.toUpperCase() === "LOST")
+                        setTimeout(() => showPopup(data.state, data.score), 300);
+                }
+            }
+
+            else if (data.type === "ai_solution") {
+
+                const execTime = data.executionTimeMs ? data.executionTimeMs.toFixed(2) : "0.00";
+                const visitedNodes = data.visitedNodes || "0";
+                const moves = data.moves;
+                const isSolved = moves.length > 0;
+
+                if (isTesting && currentTest) {
+                    const newLog = {
+                        map: currentTest.map,
+                        algorithm: currentTest.algo,
+                        heuristic: currentTest.heuristic,
+                        weight: currentTest.weight,
+                        time: execTime,
+                        steps: moves.length,
+                        solved: isSolved,
+                        visitedNodes: visitedNodes,
+                        moves: moves
+                    };
+
+                    updateBatchTestTables(newLog);
+                    groupTestLogData.push(newLog);
+
+                    currentTest = null;
+                    runNextTest();
+                }
+                else {
+                    const algoSelect = document.getElementById('ai-algo');
+                    const currentAlgo = algoSelect ? algoSelect.options[algoSelect.selectedIndex].text : "Unknown";
+                    const currentAlgoVal = algoSelect.value
+
+                    const selectedMap = document.getElementById('map-select').value;
+                    const heuSelect = document.getElementById('ai-heuristic')
+                    const selectedHeuristic = heuSelect.options[heuSelect.selectedIndex].text
+
+                    const ASTARWeight = document.getElementById('ai-weight').value;
+
+                    const newLog = {
+                        map: selectedMap,
+                        algorithm: currentAlgo,
+                        heuristic: ["WEIGHTED_A_STAR", "A_STAR"].includes(currentAlgoVal) ? selectedHeuristic : "-----",
+                        weight: currentAlgoVal === "WEIGHTED_A_STAR" ? ASTARWeight : "-----",
+                        time: execTime,
+                        steps: moves.length,
+                        solved: isSolved,
+                        visitedNodes: visitedNodes,
+                        moves: moves
+                    };
+
+                    const existingIndex = aiLogsData.findIndex(log =>
+                        log.map === newLog.map && log.algorithm === newLog.algorithm && log.heuristic === newLog.heuristic && log.weight === newLog.weight
+                    );
+
+                    if (existingIndex !== -1) {
+                        aiLogsData[existingIndex] = newLog;
+                    } else {
+                        aiLogsData.push(newLog);
+                    }
+
+                    updateLogsTable();
+
+                    if (moves.length === 0) {
+                        document.getElementById('ai-info').style.color = 'var(--danger)';
+                        document.getElementById('ai-info').innerText = "No path found or time limit reached!";
+                        isGameOver = true;
+                        return;
+                    }
+
+                    document.getElementById('ai-info').style.color = 'var(--accent)';
+                    document.getElementById('ai-info').innerText = `Path found (${moves.length} moves)`;
+
+                    let step = 0;
+                    aiInterval = setInterval(() => {
+                        if (step < moves.length) {
+                            ws.send(JSON.stringify({ type: "move", key: moves[step] }));
+                            step++;
+                        } else {
+                            clearInterval(aiInterval);
+                            document.getElementById('ai-info').innerText = "Execution finished successfully";
+                        }
+                    }, 150);
+                }
+            }
+
+            else if (data.type === "maps") {
+                const mapSelect = document.getElementById("map-select");
+                mapSelect.innerHTML = "";
+
+                const testMapsContainer = document.getElementById("test-maps-container");
+                testMapsContainer.innerHTML = "";
+
+                data.maps.sort();
+
+                data.maps.forEach(mapName => {
+                    const option = document.createElement("option");
+                    option.value = mapName;
+                    option.textContent = mapName;
+                    mapSelect.appendChild(option);
+                    maps.push(mapName);
+
+                    const label = document.createElement("label");
+                    label.innerHTML = `<input type="checkbox" value="${mapName}"> ${mapName}`;
+                    testMapsContainer.appendChild(label);
+                });
+
+                onMapChange();
+            }
+
+            else if (data.type === "heuristics") {
+                const heuSelect = document.getElementById("ai-heuristic");
+                const testHeuristicsContainer = document.getElementById("test-heuristics-container");
+
+                heuSelect.innerHTML = "";
+                if (testHeuristicsContainer) testHeuristicsContainer.innerHTML = "";
+
+
+                data.heuristics.forEach(heuName => {
+                    const option = document.createElement("option");
+                    option.value = heuName;
+                    option.textContent = heuName;
+                    heuSelect.appendChild(option);
+                    heuristics.push(heuName);
+
+                    if (testHeuristicsContainer) {
+                        const label = document.createElement("label");
+                        label.innerHTML = `<input type="checkbox" value="${heuName}"> ${heuName}`;
+                        testHeuristicsContainer.appendChild(label);
+                    }
+                });
+            }
+
+            else if (data.type === "env") {
+                env = data.env;
+                console.log(env)
+                buttonLog = document.getElementById('btn-print-logs')
+                messageLog = document.getElementById('msg-screenshot-logs')
+                buttonBatch = document.getElementById('btn-print-batch-logs')
+                messageBatch = document.getElementById('msg-screenshot-batch-logs')
+
+                if (env === 'jupyter') {
+                    buttonLog.style.display = 'inline';
+                    buttonBatch.style.display = 'inline';
+                }
+                else {
+                    messageLog.style.display = 'flex';
+                    messageBatch.style.display = 'flex';
+                }
+
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", toggleAStarFields);
+        document.getElementById('btn-print-logs').addEventListener('click', sendLogsToNotebook);
+        document.getElementById('btn-print-batch-logs').addEventListener('click', sendBatchLogsToNotebook);
+        document.addEventListener('keydown', (e) => {
+            if (currentMode === 'manual' && KEY_MAP[e.key] && !isGameOver) {
+                if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) > -1) {
+                    e.preventDefault();
+                }
+                ws.send(JSON.stringify({ type: "move", key: KEY_MAP[e.key] }));
+            }
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSelectAll('select-all-maps', 'test-maps-container');
+            setupSelectAll('select-all-algos', 'test-algos-container');
+            setupSelectAll('select-all-heuristics', 'test-heuristics-container');
+        });
+
+    </script>
+</body>
+
+</html>
