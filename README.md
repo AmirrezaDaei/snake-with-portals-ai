@@ -47,6 +47,7 @@ The project implements several **uninformed and informed search algorithms** (BF
 ├── screenshots/       # UI screenshots used in this README
 ├── requirements.txt   # Python dependencies
 ├── .gitignore
+├── LICENSE            # MIT License
 └── README.md
 ```
 
@@ -188,3 +189,9 @@ time_limit = 100.0      # per-search time limit in seconds
 - A\* optimality depends on the heuristic being admissible; the heuristics in this project are not guaranteed to be admissible, and Weighted A\* with a weight greater than 1 may return a non-optimal path.
 - The game state is kept in memory inside `Game`, and the server is single-user.
 - `IPython` is optional and only used to print logs inside Jupyter; the app runs fine in a terminal without it.
+
+---
+
+## 📜 License
+
+This project is licensed under the **MIT License**. See the [`LICENSE`](LICENSE) file for details.
